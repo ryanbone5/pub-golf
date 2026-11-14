@@ -359,7 +359,18 @@ function handleErr(e){
 function saveLocal(){ls.set('pg_local',JSON.stringify(S))}
 const R_=p=>fb.ref(fb.db,p);
 const RETIME={rev:'r2',times:[["19:35", "20:05"], ["20:10", "20:35"], ["20:40", "21:10"], ["21:15", "21:40"], ["21:45", "22:05"], ["22:10", "22:40"], ["22:45", "23:10"], ["23:15", "23:45"], ["23:50", "00:20"]]};
-let gotRoute=false,gotSettings=false,retimed=false;
+let gotRoute=false,gotSettings=false,gotScores=false,retimed=false,adjusted=false;
+const ADJ={rev:'a1',player:'ryan',holes:['h1','h2','h3','h4','h5'],total:-2};
+async function maybeAdjust(){
+  if(adjusted||!fb||!gotSettings||!gotScores)return;
+  adjusted=true;
+  if(S.settings.adjRev===ADJ.rev)return;
+  const cur=ADJ.holes.map(h=>({h,v:+((S.scores[ADJ.player+'__'+h]||{}).strokes||0)})).filter(x=>x.v>0);
+  let left=-ADJ.total;const plan={};
+  cur.sort((a,b)=>b.v-a.v);
+  while(left>0){const x=cur.find(c=>c.v-(plan[c.h]||0)>1);if(!x)break;plan[x.h]=(plan[x.h]||0)+1;left--;cur.sort((a,b)=>(b.v-(plan[b.h]||0))-(a.v-(plan[a.h]||0)))}
+  try{await backend.saveSettings({adjRev:ADJ.rev});for(const h in plan){const v=+S.scores[ADJ.player+'__'+h].strokes-plan[h];await backend.setScore(ADJ.player,h,v)}}catch(e){adjusted=false}
+}
 const NOTEFIX={rev:'n1',notes:{h2:'Feed your partner the drink',h6:'Weak hand drink'}};
 async function maybeRetime(){
   if(retimed||!fb||!gotRoute||!gotSettings)return;
@@ -407,8 +418,8 @@ function subscribe(){
     let hs=v&&v.holes?(Array.isArray(v.holes)?v.holes:Object.values(v.holes)):null;
     if(!hs){hs=JSON.parse(JSON.stringify(TEMPLATE));fb.set(R_('route'),{holes:hs,ts:Date.now()}).catch(()=>{})}
     S.route=hs.filter(Boolean);gotRoute=true;maybeRetime();render()},onErr);
-  fb.onValue(R_('settings'),s=>{S.settings=s.val()||{};gotSettings=true;maybeRetime();render()},onErr);
-  fb.onValue(R_('scores'),s=>{S.scores=s.val()||{};render()},onErr);
+  fb.onValue(R_('settings'),s=>{S.settings=s.val()||{};gotSettings=true;maybeRetime();maybeAdjust();render()},onErr);
+  fb.onValue(R_('scores'),s=>{S.scores=s.val()||{};gotScores=true;maybeAdjust();render()},onErr);
   fb.onValue(R_('cards'),s=>{
     const o=s.val()||{};
     Object.keys(o).forEach(id=>{if(!seenCards.has(id)){seenCards.add(id);const c=o[id];if(cardsInit&&c&&c.dev!==DEV&&Date.now()-(c.ts||0)<120000)showCall(c)}});
