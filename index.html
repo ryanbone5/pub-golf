@@ -360,6 +360,15 @@ function saveLocal(){ls.set('pg_local',JSON.stringify(S))}
 const R_=p=>fb.ref(fb.db,p);
 const RETIME={rev:'r2',times:[["19:35", "20:05"], ["20:10", "20:35"], ["20:40", "21:10"], ["21:15", "21:40"], ["21:45", "22:05"], ["22:10", "22:40"], ["22:45", "23:10"], ["23:15", "23:45"], ["23:50", "00:20"]]};
 let gotRoute=false,gotSettings=false,gotScores=false,retimed=false,adjusted=false;
+let gotCards=false,penFixed=false;
+const PENFIX={rev:'p1',player:'ryan',count:2};
+async function maybePenFix(){
+  if(penFixed||!fb||!gotSettings||!gotCards)return;
+  penFixed=true;
+  if(S.settings.penRev===PENFIX.rev)return;
+  const ids=Object.entries(S.cards).filter(([id,c])=>c&&c.player===PENFIX.player&&(+c.strokes||0)>0).sort((a,b)=>(b[1].ts||0)-(a[1].ts||0)).slice(0,PENFIX.count).map(x=>x[0]);
+  try{await backend.saveSettings({penRev:PENFIX.rev});for(const id of ids)await backend.delCard(id)}catch(e){penFixed=false}
+}
 const ADJ={rev:'a1',player:'ryan',holes:['h1','h2','h3','h4','h5'],total:-2};
 async function maybeAdjust(){
   if(adjusted||!fb||!gotSettings||!gotScores)return;
@@ -418,12 +427,12 @@ function subscribe(){
     let hs=v&&v.holes?(Array.isArray(v.holes)?v.holes:Object.values(v.holes)):null;
     if(!hs){hs=JSON.parse(JSON.stringify(TEMPLATE));fb.set(R_('route'),{holes:hs,ts:Date.now()}).catch(()=>{})}
     S.route=hs.filter(Boolean);gotRoute=true;maybeRetime();render()},onErr);
-  fb.onValue(R_('settings'),s=>{S.settings=s.val()||{};gotSettings=true;maybeRetime();maybeAdjust();render()},onErr);
+  fb.onValue(R_('settings'),s=>{S.settings=s.val()||{};gotSettings=true;maybeRetime();maybeAdjust();maybePenFix();render()},onErr);
   fb.onValue(R_('scores'),s=>{S.scores=s.val()||{};gotScores=true;maybeAdjust();render()},onErr);
   fb.onValue(R_('cards'),s=>{
     const o=s.val()||{};
     Object.keys(o).forEach(id=>{if(!seenCards.has(id)){seenCards.add(id);const c=o[id];if(cardsInit&&c&&c.dev!==DEV&&Date.now()-(c.ts||0)<120000)showCall(c)}});
-    cardsInit=true;S.cards=o;render()},onErr);
+    cardsInit=true;S.cards=o;gotCards=true;maybePenFix();render()},onErr);
   fb.onValue(R_('notes'),s=>{
     const o=s.val()||{};
     Object.keys(o).forEach(id=>{if(!seenNotes.has(id)){seenNotes.add(id);const n=o[id];if(notesInit&&n&&n.dev!==DEV&&Date.now()-(n.ts||0)<120000)showNote(n)}});
