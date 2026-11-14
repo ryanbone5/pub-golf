@@ -232,15 +232,15 @@ const ALLP=TEAMS.flatMap(t=>t.players);
 const FIREBASE_CONFIG={apiKey:"AIzaSyBf65-GygqKxAUsn2ojxribNMtJXDNFkvc",authDomain:"pub-golf-b07b8.firebaseapp.com",databaseURL:"https://pub-golf-b07b8-default-rtdb.europe-west1.firebasedatabase.app",projectId:"pub-golf-b07b8",storageBucket:"pub-golf-b07b8.firebasestorage.app",messagingSenderId:"568066503819",appId:"1:568066503819:web:b7ed6ccf1e554767f9d08e"};
 const FB_VER='10.12.2';
 const TEMPLATE=[
-  ['Francis Newton','Sheffield','Double AU',2,'19:00','19:30','Pinky out'],
-  ['Bloomery','Sheffield','Pint of your choice',3,'19:35','20:00','Weak hand drink'],
-  ['Fox & Duck','Sheffield','Large wine',3,'20:05','20:35',"Can't say anyone's name"],
-  ['Broomhill Tav','Broomhill Tavern, Sheffield','Cocktail',3,'20:40','21:05','No toilet break'],
-  ['Noah\u2019s Ark','Sheffield','Pint',3,'21:10','21:30','No swearing'],
-  ['Bargain Booze','Sheffield','Dragon Soup',4,'21:35','22:05','Feed your partner'],
-  ['Springy Tap','Sheffield','Pint',3,'22:10','22:35','No phones out'],
-  ['Budgens','Sheffield','Cocktail tin',2,'22:40','23:10','Speak in a Scouse accent'],
-  ['Bar One','Bar One, University of Sheffield','VK',2,'23:15','23:45','Boat race']
+  ['Francis Newton','Sheffield','Double AU',2,'19:35','20:05','Pinky out'],
+  ['Bloomery','Sheffield','Pint of your choice',3,'20:10','20:35','Weak hand drink'],
+  ['Fox & Duck','Sheffield','Large wine',3,'20:40','21:10',"Can't say anyone's name"],
+  ['Broomhill Tav','Broomhill Tavern, Sheffield','Cocktail',3,'21:15','21:40','No toilet break'],
+  ['Noah\u2019s Ark','Sheffield','Pint',3,'21:45','22:05','No swearing'],
+  ['Bargain Booze','Sheffield','Dragon Soup',4,'22:10','22:40','Feed your partner'],
+  ['Springy Tap','Sheffield','Pint',3,'22:45','23:10','No phones out'],
+  ['Budgens','Sheffield','Cocktail tin',2,'23:15','23:45','Speak in a Scouse accent'],
+  ['Bar One','Bar One, University of Sheffield','VK',2,'23:50','00:20','Boat race']
 ].map((r,i)=>({id:'h'+(i+1),pub:r[0],addr:r[1],drink:r[2],par:r[3],start:r[4],end:r[5],note:r[6]}));
 const PRESETS=[
   {k:'yellow',label:'Yellow card',s:1,kind:'yellow'},
@@ -358,6 +358,17 @@ function handleErr(e){
 }
 function saveLocal(){ls.set('pg_local',JSON.stringify(S))}
 const R_=p=>fb.ref(fb.db,p);
+const RETIME={rev:'r2',times:[["19:35", "20:05"], ["20:10", "20:35"], ["20:40", "21:10"], ["21:15", "21:40"], ["21:45", "22:05"], ["22:10", "22:40"], ["22:45", "23:10"], ["23:15", "23:45"], ["23:50", "00:20"]]};
+let gotRoute=false,gotSettings=false,retimed=false;
+function maybeRetime(){
+  if(retimed||!fb||!gotRoute||!gotSettings)return;
+  if(S.settings.timesRev===RETIME.rev){retimed=true;return}
+  const hs=holes();if(hs.length!==RETIME.times.length){retimed=true;return}
+  retimed=true;
+  const next=hs.map((h,i)=>({...h,start:RETIME.times[i][0],end:RETIME.times[i][1]}));
+  backend.saveRoute(next).then(()=>backend.saveSettings({timesRev:RETIME.rev})).catch(()=>{retimed=false});
+}
+
 const backend={
   async setScore(p,h,v){
     const id=p+'__'+h;
@@ -386,8 +397,8 @@ function subscribe(){
     const v=s.val();routeLoaded=true;clearTimeout(loadTimer);
     let hs=v&&v.holes?(Array.isArray(v.holes)?v.holes:Object.values(v.holes)):null;
     if(!hs){hs=JSON.parse(JSON.stringify(TEMPLATE));fb.set(R_('route'),{holes:hs,ts:Date.now()}).catch(()=>{})}
-    S.route=hs.filter(Boolean);render()},onErr);
-  fb.onValue(R_('settings'),s=>{S.settings=s.val()||{};render()},onErr);
+    S.route=hs.filter(Boolean);gotRoute=true;maybeRetime();render()},onErr);
+  fb.onValue(R_('settings'),s=>{S.settings=s.val()||{};gotSettings=true;maybeRetime();render()},onErr);
   fb.onValue(R_('scores'),s=>{S.scores=s.val()||{};render()},onErr);
   fb.onValue(R_('cards'),s=>{
     const o=s.val()||{};
