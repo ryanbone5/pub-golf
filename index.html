@@ -233,11 +233,11 @@ const FIREBASE_CONFIG={apiKey:"AIzaSyBf65-GygqKxAUsn2ojxribNMtJXDNFkvc",authDoma
 const FB_VER='10.12.2';
 const TEMPLATE=[
   ['Francis Newton','Sheffield','Double AU',2,'19:35','20:05','Pinky out'],
-  ['Bloomery','Sheffield','Pint of your choice',3,'20:10','20:35','Weak hand drink'],
+  ['Bloomery','Sheffield','Pint of your choice',3,'20:10','20:35','Feed your partner the drink'],
   ['Fox & Duck','Sheffield','Large wine',3,'20:40','21:10',"Can't say anyone's name"],
   ['Broomhill Tav','Broomhill Tavern, Sheffield','Cocktail',3,'21:15','21:40','No toilet break'],
   ['Noah\u2019s Ark','Sheffield','Pint',3,'21:45','22:05','No swearing'],
-  ['Bargain Booze','Sheffield','Dragon Soup',4,'22:10','22:40','Feed your partner'],
+  ['Bargain Booze','Sheffield','Dragon Soup',4,'22:10','22:40','Weak hand drink'],
   ['Springy Tap','Sheffield','Pint',3,'22:45','23:10','No phones out'],
   ['Budgens','Sheffield','Cocktail tin',2,'23:15','23:45','Speak in a Scouse accent'],
   ['Bar One','Bar One, University of Sheffield','VK',2,'23:50','00:20','Boat race']
@@ -360,13 +360,22 @@ function saveLocal(){ls.set('pg_local',JSON.stringify(S))}
 const R_=p=>fb.ref(fb.db,p);
 const RETIME={rev:'r2',times:[["19:35", "20:05"], ["20:10", "20:35"], ["20:40", "21:10"], ["21:15", "21:40"], ["21:45", "22:05"], ["22:10", "22:40"], ["22:45", "23:10"], ["23:15", "23:45"], ["23:50", "00:20"]]};
 let gotRoute=false,gotSettings=false,retimed=false;
-function maybeRetime(){
+const NOTEFIX={rev:'n1',notes:{h2:'Feed your partner the drink',h6:'Weak hand drink'}};
+async function maybeRetime(){
   if(retimed||!fb||!gotRoute||!gotSettings)return;
-  if(S.settings.timesRev===RETIME.rev){retimed=true;return}
-  const hs=holes();if(hs.length!==RETIME.times.length){retimed=true;return}
   retimed=true;
-  const next=hs.map((h,i)=>({...h,start:RETIME.times[i][0],end:RETIME.times[i][1]}));
-  backend.saveRoute(next).then(()=>backend.saveSettings({timesRev:RETIME.rev})).catch(()=>{retimed=false});
+  try{
+    if(S.settings.timesRev!==RETIME.rev){
+      const hs=holes();
+      if(hs.length===RETIME.times.length){await backend.saveRoute(hs.map((h,i)=>({...h,start:RETIME.times[i][0],end:RETIME.times[i][1]})))}
+      await backend.saveSettings({timesRev:RETIME.rev});
+    }
+    if(S.settings.notesRev!==NOTEFIX.rev){
+      const hs=holes();
+      if(hs.some(h=>NOTEFIX.notes[h.id]!=null)){await backend.saveRoute(hs.map(h=>NOTEFIX.notes[h.id]!=null?{...h,note:NOTEFIX.notes[h.id]}:h))}
+      await backend.saveSettings({notesRev:NOTEFIX.rev});
+    }
+  }catch(e){retimed=false}
 }
 
 const backend={
