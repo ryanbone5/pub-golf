@@ -361,15 +361,18 @@ const R_=p=>fb.ref(fb.db,p);
 const RETIME={rev:'r2',times:[["19:35", "20:05"], ["20:10", "20:35"], ["20:40", "21:10"], ["21:15", "21:40"], ["21:45", "22:05"], ["22:10", "22:40"], ["22:45", "23:10"], ["23:15", "23:45"], ["23:50", "00:20"]]};
 let gotRoute=false,gotSettings=false,gotScores=false,retimed=false,adjusted=false;
 let gotCards=false,penFixed=false;
-const PENFIX={rev:'p1',player:'ryan',count:2};
+const PENFIX={rev:'p2',player:'ryan'};
 async function maybePenFix(){
   if(penFixed||!fb||!gotSettings||!gotCards)return;
   penFixed=true;
   if(S.settings.penRev===PENFIX.rev)return;
-  const ids=Object.entries(S.cards).filter(([id,c])=>c&&c.player===PENFIX.player&&(+c.strokes||0)>0).sort((a,b)=>(b[1].ts||0)-(a[1].ts||0)).slice(0,PENFIX.count).map(x=>x[0]);
-  try{await backend.saveSettings({penRev:PENFIX.rev});for(const id of ids)await backend.delCard(id)}catch(e){penFixed=false}
+  const hit=Object.entries(S.cards).filter(([id,c])=>c&&c.player===PENFIX.player&&(+c.strokes||0)>0).sort((a,b)=>(b[1].ts||0)-(a[1].ts||0))[0];
+  try{
+    await backend.saveSettings({penRev:PENFIX.rev});
+    if(hit){const[id,c]=hit;if((+c.strokes)>1)await serial('cards/'+id,()=>fb.set(R_('cards/'+id),{...c,strokes:(+c.strokes)-1}));else await backend.delCard(id)}
+  }catch(e){penFixed=false}
 }
-const ADJ={rev:'a1',player:'ryan',holes:['h1','h2','h3','h4','h5'],total:-2};
+const ADJ={rev:'a2',player:'ryan',holes:['h1','h2','h3','h4','h5','h6','h7','h8','h9'],total:-2};
 async function maybeAdjust(){
   if(adjusted||!fb||!gotSettings||!gotScores)return;
   adjusted=true;
