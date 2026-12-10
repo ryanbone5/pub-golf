@@ -157,6 +157,8 @@ table{width:100%;border-collapse:collapse}
 .pgrid button{border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:10px;text-align:left;font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:6px}
 .pgrid button.on{outline:2px solid var(--brass)}
 .pts{font-family:'Archivo Black',Inter,sans-serif;font-size:13px;padding:2px 7px;border-radius:7px}
+.pts.shot{background:#a78bfa;color:#1a1033}.ficon.shot{background:#a78bfa}
+#overlay.shot .callcard{background:#a78bfa;color:#1a1033}
 .pts.yellow{background:var(--yellow);color:#221a00}.pts.red{background:var(--red);color:#fff}.pts.bonus{background:var(--green);color:#062312}.pts.custom{background:#334155}
 .lbl{font-size:11px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.1em;margin:14px 0 6px}
 .lbl:first-child{margin-top:0}
@@ -176,7 +178,7 @@ table{width:100%;border-collapse:collapse}
 .sheet h3{margin:0 0 6px;font-size:19px}
 .sheet p{color:var(--muted);margin:0 0 12px}
 .sheet .row.end{margin-top:14px}
-.whogrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:6px 0 12px}
+.whogrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 12px}
 .whogrid button{border:1px solid var(--line);border-top:4px solid var(--tc);background:var(--card2);border-radius:12px;padding:12px 6px;font-weight:700}
 #overlay{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);padding:24px}
 #overlay.show{display:flex;animation:fade .2s}
@@ -221,41 +223,42 @@ table{width:100%;border-collapse:collapse}
 <script>
 /* ---------- fixed setup ---------- */
 const TEAMS=[
-  {id:'t1',players:['ryan','owen','mal'],color:'#f2b53a'},
-  {id:'t2',players:['jamie','tom','yousef'],color:'#4fd1c5'},
-  {id:'t3',players:['fred','stan','ro'],color:'#f472b6'}
+  {id:'t1',players:['ryan','jon'],color:'#f2b53a'},
+  {id:'t2',players:['tom','ned'],color:'#4fd1c5'},
+  {id:'t3',players:['jayden','beau'],color:'#f472b6'},
+  {id:'t4',players:['sam','alfie'],color:'#60a5fa'}
 ];
-const NAMES={ryan:'Ryan',owen:'Owen',mal:'Mal',jamie:'Jamie',tom:'Tom',yousef:'Yousef',fred:'Fred',stan:'Stan',ro:'Ro',max:'Max'};
+const NAMES={ryan:'Ryan',jon:'Jon',tom:'Tom',ned:'Ned',jayden:'Jayden',beau:'Beau',sam:'Sam',alfie:'Alfie',max:'Max'};
 const PT={};TEAMS.forEach(t=>t.players.forEach(p=>PT[p]=t.id));
 const ALLP=TEAMS.flatMap(t=>t.players);
 /* Firebase web config. Paste the firebaseConfig object from Firebase here. */
 const FIREBASE_CONFIG={apiKey:"AIzaSyBf65-GygqKxAUsn2ojxribNMtJXDNFkvc",authDomain:"pub-golf-b07b8.firebaseapp.com",databaseURL:"https://pub-golf-b07b8-default-rtdb.europe-west1.firebasedatabase.app",projectId:"pub-golf-b07b8",storageBucket:"pub-golf-b07b8.firebasestorage.app",messagingSenderId:"568066503819",appId:"1:568066503819:web:b7ed6ccf1e554767f9d08e"};
 const FB_VER='10.12.2';
+const ROOT='xmas/'; // fresh data space for this crawl
+const RULES=["Weak Hand Only", "No Pointing", "No First Names", "No Saying Cheers", "No Swearing", "No Phones", "No Elbows on the Table", "No Talking About Work", 'No Saying the Word "Drink"', "No Checking the Time", "No Repeating Yourself"];
 const TEMPLATE=[
-  ['Francis Newton','Sheffield','Double AU',2,'19:35','20:05','Pinky out'],
-  ['Bloomery','Sheffield','Pint of your choice',3,'20:10','20:35','Feed your partner the drink'],
-  ['Fox & Duck','Sheffield','Large wine',3,'20:40','21:10',"Can't say anyone's name"],
-  ['Broomhill Tav','Broomhill Tavern, Sheffield','Cocktail',3,'21:15','21:40','No toilet break'],
-  ['Noah\u2019s Ark','Sheffield','Pint',3,'21:45','22:05','No swearing'],
-  ['Bargain Booze','Sheffield','Dragon Soup',4,'22:10','22:40','Weak hand drink'],
-  ['Springy Tap','Sheffield','Pint',3,'22:45','23:10','No phones out'],
-  ['Budgens','Sheffield','Cocktail tin',2,'23:15','23:45','Speak in a Scouse accent'],
-  ['Bar One','Bar One, University of Sheffield','VK',2,'23:50','00:20','Boat race']
+  ['The Didsbury','Didsbury, Manchester','Pint of lager',2,'14:00','14:25','Weak Hand Only'],
+  ['Ye Olde Cock Inn','Didsbury, Manchester','Double spirit & mixer',2,'14:30','14:55','No Pointing'],
+  ['The Famous Crown','Didsbury, Manchester','Pint of cider',3,'15:00','15:25','No First Names'],
+  ['Royal Oak','Didsbury, Manchester','Glass of wine',3,'15:30','15:55','No Saying Cheers'],
+  ['Fletcher Moss','Didsbury, Manchester','Baby Guinness (+ drink of choice, not scored)',1,'16:00','16:25','No Swearing'],
+  ['The Nelson','Didsbury, Manchester','Pint of ale',3,'16:30','16:55','No Phones'],
+  ['Dog & Partridge','Didsbury, Manchester','Gin & tonic',3,'17:00','17:25','No Elbows on the Table'],
+  ['Salmon of Knowledge','Didsbury, Manchester','Spritz of choice',3,'17:30','17:55','No Talking About Work'],
+  ['The Station','Didsbury, Manchester','Double spirit & mixer',2,'18:00','18:25','No Saying the Word "Drink"'],
+  ['Woodstock Arms','West Didsbury, Manchester','Glass of prosecco',2,'18:30','18:55','No Checking the Time'],
+  ['The Metropolitan','West Didsbury, Manchester','Pint of stout',3,'19:00','19:25','No Repeating Yourself'],
+  ['The Railway','West Didsbury, Manchester','Christmas cocktail',4,'19:30','19:55','']
 ].map((r,i)=>({id:'h'+(i+1),pub:r[0],addr:r[1],drink:r[2],par:r[3],start:r[4],end:r[5],note:r[6]}));
 const PRESETS=[
+  {k:'rule',label:'Broke a rule',s:2,kind:'yellow'},
+  {k:'shot',label:'Took the shot',s:0,kind:'shot'},
   {k:'yellow',label:'Yellow card',s:1,kind:'yellow'},
   {k:'red',label:'Red card',s:3,kind:'red'},
-  {k:'spill',label:'Spilled drink',s:1,kind:'yellow'},
-  {k:'toilet',label:'Early toilet break',s:2,kind:'yellow'},
-  {k:'hand',label:'Wrong hand',s:1,kind:'yellow'},
-  {k:'rule',label:'Broke hole rule',s:1,kind:'yellow'},
-  {k:'late',label:'Late to the pub',s:1,kind:'yellow'},
-  {k:'dissent',label:'Dissent to ref',s:2,kind:'yellow'},
   {k:'hio',label:'Hole in one',s:-1,kind:'bonus'},
-  {k:'challenge',label:'Won a challenge',s:-2,kind:'bonus'},
   {k:'custom',label:'Custom call',s:null,kind:'custom'}
 ];
-const QUICK_NOTES=['Drink up, 5 minutes left!','Moving on now, follow me','Water round: everyone grab a water','Team photos now','Challenge round starting'];
+const QUICK_NOTES=['Drink up, 5 minutes left!','Moving on now, follow me','Vote now: +2 or a shot?','Water round: everyone grab a water','Team photos now'];
 
 /* ---------- utils ---------- */
 const $=s=>document.querySelector(s);
@@ -277,13 +280,13 @@ const S={route:null,settings:{},scores:{},cards:{},notes:{}};
 let mode='connecting'; // connecting | live | stale | local | error
 let canWrite=true;
 let fb=null; // {db, ref, set, remove, push, update, onValue}
-let me=ls.get('pg_me')||'';
-let refOK=ls.get('pg_ref')==='1';
+let me=ls.get('pg2_me')||'';if(me&&me!=='max'&&!['ryan','jon','tom','ned','jayden','beau','sam','alfie'].includes(me))me='';
+let refOK=ls.get('pg2_ref')==='1';
 let tab=(location.hash||'').slice(1)||'board';
 if(!['board','score','route','ref'].includes(tab))tab='board';
 let selHole='',scoreView='hole',routeEdit=false,draft=[];
 const pend={},timers={};
-const refForm={team:'t1',player:'',preset:'yellow',custom:'1',hole:'',reason:''};
+const refForm={team:'t1',player:'',preset:'rule',rule:'',custom:'1',hole:'',reason:''};
 const ann={text:''};
 let tn={};
 let pendingRender=false;
@@ -295,6 +298,7 @@ const teamName=t=>(S.settings.teamNames&&S.settings.teamNames[t.id])||t.players.
 const cardsList=()=>Object.entries(S.cards).map(([id,c])=>({id,...c})).sort((a,b)=>(b.ts||0)-(a.ts||0));
 const notesList=()=>Object.entries(S.notes).map(([id,n])=>({id,...n})).sort((a,b)=>(b.ts||0)-(a.ts||0));
 const kindOf=c=>c.kind==='custom'?(c.strokes<0?'bonus':'yellow'):(c.kind||'yellow');
+const ptsLbl=c=>c.kind==='shot'?'SHOT':fmtPts(c.strokes);
 function getScore(p,h){const id=p+'__'+h;if(id in pend)return pend[id];const s=S.scores[id];return s?(+s.strokes||0):0}
 const isLocked=h=>!!(S.settings.locks&&S.settings.locks[h]);
 function canEditScore(p,h){if(!canWrite)return false;if(isRef())return true;if(h&&isLocked(h))return false;return !!(me&&PT[me]&&PT[me]===PT[p])}
@@ -339,7 +343,7 @@ function teamStats(t){
   const cs=cardsList().filter(c=>c.team===t.id);
   cs.forEach(c=>pen+=(+c.strokes||0));
   const done=holes().filter(h=>t.players.every(p=>getScore(p,h.id)>0)).length;
-  return{strokes,vs,pen,total:vs+pen,done,yellows:cs.filter(c=>kindOf(c)==='yellow').length,reds:cs.filter(c=>kindOf(c)==='red').length,bonus:cs.filter(c=>kindOf(c)==='bonus').length};
+  return{strokes,vs,pen,total:vs+pen,done,yellows:cs.filter(c=>kindOf(c)==='yellow').length,reds:cs.filter(c=>kindOf(c)==='red').length,shots:cs.filter(c=>c.kind==='shot').length,bonus:cs.filter(c=>kindOf(c)==='bonus').length};
 }
 function standings(){return TEAMS.map(t=>({t,...teamStats(t)})).sort((a,b)=>a.total-b.total||a.reds-b.reds||a.yellows-b.yellows)}
 
@@ -356,50 +360,8 @@ function handleErr(e){
   if(c.includes('PERMISSION'))toast('Database locked. Firebase test mode may have expired.');
   else toast('Connection blip. Try again.');
 }
-function saveLocal(){ls.set('pg_local',JSON.stringify(S))}
-const R_=p=>fb.ref(fb.db,p);
-const RETIME={rev:'r2',times:[["19:35", "20:05"], ["20:10", "20:35"], ["20:40", "21:10"], ["21:15", "21:40"], ["21:45", "22:05"], ["22:10", "22:40"], ["22:45", "23:10"], ["23:15", "23:45"], ["23:50", "00:20"]]};
-let gotRoute=false,gotSettings=false,gotScores=false,retimed=false,adjusted=false;
-let gotCards=false,penFixed=false;
-const PENFIX={rev:'p2',player:'ryan'};
-async function maybePenFix(){
-  if(penFixed||!fb||!gotSettings||!gotCards)return;
-  penFixed=true;
-  if(S.settings.penRev===PENFIX.rev)return;
-  const hit=Object.entries(S.cards).filter(([id,c])=>c&&c.player===PENFIX.player&&(+c.strokes||0)>0).sort((a,b)=>(b[1].ts||0)-(a[1].ts||0))[0];
-  try{
-    await backend.saveSettings({penRev:PENFIX.rev});
-    if(hit){const[id,c]=hit;if((+c.strokes)>1)await serial('cards/'+id,()=>fb.set(R_('cards/'+id),{...c,strokes:(+c.strokes)-1}));else await backend.delCard(id)}
-  }catch(e){penFixed=false}
-}
-const ADJ={rev:'a2',player:'ryan',holes:['h1','h2','h3','h4','h5','h6','h7','h8','h9'],total:-2};
-async function maybeAdjust(){
-  if(adjusted||!fb||!gotSettings||!gotScores)return;
-  adjusted=true;
-  if(S.settings.adjRev===ADJ.rev)return;
-  const cur=ADJ.holes.map(h=>({h,v:+((S.scores[ADJ.player+'__'+h]||{}).strokes||0)})).filter(x=>x.v>0);
-  let left=-ADJ.total;const plan={};
-  cur.sort((a,b)=>b.v-a.v);
-  while(left>0){const x=cur.find(c=>c.v-(plan[c.h]||0)>1);if(!x)break;plan[x.h]=(plan[x.h]||0)+1;left--;cur.sort((a,b)=>(b.v-(plan[b.h]||0))-(a.v-(plan[a.h]||0)))}
-  try{await backend.saveSettings({adjRev:ADJ.rev});for(const h in plan){const v=+S.scores[ADJ.player+'__'+h].strokes-plan[h];await backend.setScore(ADJ.player,h,v)}}catch(e){adjusted=false}
-}
-const NOTEFIX={rev:'n1',notes:{h2:'Feed your partner the drink',h6:'Weak hand drink'}};
-async function maybeRetime(){
-  if(retimed||!fb||!gotRoute||!gotSettings)return;
-  retimed=true;
-  try{
-    if(S.settings.timesRev!==RETIME.rev){
-      const hs=holes();
-      if(hs.length===RETIME.times.length){await backend.saveRoute(hs.map((h,i)=>({...h,start:RETIME.times[i][0],end:RETIME.times[i][1]})))}
-      await backend.saveSettings({timesRev:RETIME.rev});
-    }
-    if(S.settings.notesRev!==NOTEFIX.rev){
-      const hs=holes();
-      if(hs.some(h=>NOTEFIX.notes[h.id]!=null)){await backend.saveRoute(hs.map(h=>NOTEFIX.notes[h.id]!=null?{...h,note:NOTEFIX.notes[h.id]}:h))}
-      await backend.saveSettings({notesRev:NOTEFIX.rev});
-    }
-  }catch(e){retimed=false}
-}
+function saveLocal(){ls.set('pg2_local',JSON.stringify(S))}
+const R_=p=>fb.ref(fb.db,p.startsWith('.info')?p:ROOT+p);
 
 const backend={
   async setScore(p,h,v){
@@ -429,13 +391,13 @@ function subscribe(){
     const v=s.val();routeLoaded=true;clearTimeout(loadTimer);
     let hs=v&&v.holes?(Array.isArray(v.holes)?v.holes:Object.values(v.holes)):null;
     if(!hs){hs=JSON.parse(JSON.stringify(TEMPLATE));fb.set(R_('route'),{holes:hs,ts:Date.now()}).catch(()=>{})}
-    S.route=hs.filter(Boolean);gotRoute=true;maybeRetime();render()},onErr);
-  fb.onValue(R_('settings'),s=>{S.settings=s.val()||{};gotSettings=true;maybeRetime();maybeAdjust();maybePenFix();render()},onErr);
-  fb.onValue(R_('scores'),s=>{S.scores=s.val()||{};gotScores=true;maybeAdjust();render()},onErr);
+    S.route=hs.filter(Boolean);render()},onErr);
+  fb.onValue(R_('settings'),s=>{S.settings=s.val()||{};render()},onErr);
+  fb.onValue(R_('scores'),s=>{S.scores=s.val()||{};render()},onErr);
   fb.onValue(R_('cards'),s=>{
     const o=s.val()||{};
     Object.keys(o).forEach(id=>{if(!seenCards.has(id)){seenCards.add(id);const c=o[id];if(cardsInit&&c&&c.dev!==DEV&&Date.now()-(c.ts||0)<120000)showCall(c)}});
-    cardsInit=true;S.cards=o;gotCards=true;maybePenFix();render()},onErr);
+    cardsInit=true;S.cards=o;render()},onErr);
   fb.onValue(R_('notes'),s=>{
     const o=s.val()||{};
     Object.keys(o).forEach(id=>{if(!seenNotes.has(id)){seenNotes.add(id);const n=o[id];if(notesInit&&n&&n.dev!==DEV&&Date.now()-(n.ts||0)<120000)showNote(n)}});
@@ -443,7 +405,7 @@ function subscribe(){
 }
 function startLocal(){
   mode='local';
-  try{const x=JSON.parse(ls.get('pg_local')||'null');if(x){Object.assign(S,x)}}catch(e){}
+  try{const x=JSON.parse(ls.get('pg2_local')||'null');if(x){Object.assign(S,x)}}catch(e){}
   if(!S.route||!S.route.length)S.route=JSON.parse(JSON.stringify(TEMPLATE));
   render();
 }
@@ -465,9 +427,9 @@ function showCall(c){
   const k=kindOf(c);const t=teamOf(c.team);
   const who=c.player?NAMES[c.player]:(t?teamName(t):'Team');
   const sub=c.player&&t?teamName(t):'Whole team';
-  const top=k==='red'?'🟥 Red card':k==='bonus'?'⭐ Bonus':'🟨 Booked';
+  const top=k==='shot'?'🥃 Shot!':k==='red'?'🟥 Red card':k==='bonus'?'⭐ Bonus':'🟨 Booked';
   const o=$('#overlay');o.className='show '+k;
-  o.innerHTML=`<div class="callcard"><div class="calltop">${top}</div><div class="callwho">${esc(who)}</div><div class="small" style="opacity:.75;margin-top:4px">${esc(sub)}</div><div class="callpts">${fmtPts(c.strokes)}</div><div class="callwhy">${esc(c.label)}${c.reason?': '+esc(c.reason):''}</div><small>Tap to close</small></div>`;
+  o.innerHTML=`<div class="callcard"><div class="calltop">${top}</div><div class="callwho">${esc(who)}</div><div class="small" style="opacity:.75;margin-top:4px">${esc(sub)}</div><div class="callpts">${ptsLbl(c)}</div><div class="callwhy">${esc(c.label)}${c.reason?': '+esc(c.reason):''}</div><small>Tap to close</small></div>`;
   try{navigator.vibrate&&navigator.vibrate([80,60,160])}catch(e){}
   clearTimeout(showCall._t);showCall._t=setTimeout(closeOv,6000);
 }
@@ -510,7 +472,7 @@ async function refLogin(){
     if(v==null)return false;
     if(v!==String(pin)){toast('Wrong PIN. Nice try.');return false}
   }
-  me='max';refOK=true;ls.set('pg_me','max');ls.set('pg_ref','1');toast('Ref tools unlocked');return true;
+  me='max';refOK=true;ls.set('pg2_me','max');ls.set('pg2_ref','1');toast('Ref tools unlocked');return true;
 }
 
 /* ---------- render ---------- */
@@ -571,7 +533,7 @@ function vBoard(){
       <div class="grow"><div class="tname">${lead?'👑 ':''}${esc(teamName(x.t))}</div>
       ${nick?`<div class="tplayers">${x.t.players.map(p=>NAMES[p]).join(' · ')}</div>`:''}
       <div class="tmeta"><span>${x.strokes} sips</span><span>·</span><span>${x.done}/${holes().length} holes</span>
-      ${x.yellows?`<span class="chip"><i class="yc"></i>${x.yellows}</span>`:''}${x.reds?`<span class="chip"><i class="rc"></i>${x.reds}</span>`:''}${x.bonus?`<span class="chip">⭐ ${x.bonus}</span>`:''}
+      ${x.yellows?`<span class="chip"><i class="yc"></i>${x.yellows}</span>`:''}${x.reds?`<span class="chip"><i class="rc"></i>${x.reds}</span>`:''}${x.shots?`<span class="chip">🥃 ${x.shots}</span>`:''}${x.bonus?`<span class="chip">⭐ ${x.bonus}</span>`:''}
       ${x.pen?`<span class="chip">${fmtPts(x.pen)} calls</span>`:''}</div></div>
       <div class="score ${vsCls(x.total)}">${fmtVs(x.total)}</div></div>`;
   });
@@ -588,7 +550,7 @@ function feedHTML(n){
     if(it.t==='n')return`<li><div class="ficon">📣</div><div class="grow"><b>Max:</b> ${esc(it.x.text)}</div><div class="fwhen">${ago(it.ts)}</div></li>`;
     const c=it.c,k=kindOf(c),t=teamOf(c.team);const hi=holes().findIndex(h=>h.id===c.hole);
     const who=c.player?NAMES[c.player]:(t?teamName(t)+' (team)':'?');
-    return`<li><div class="ficon ${k}">${k==='red'?'':k==='bonus'?'⭐':''}</div><div class="grow"><b>${esc(who)}</b> ${esc(c.label)} <span class="pts ${k}">${fmtPts(c.strokes)}</span>${c.reason?`<div class="muted small">“${esc(c.reason)}”</div>`:''}${hi>=0?`<div class="muted small">Hole ${hi+1}</div>`:''}</div><div class="fwhen">${ago(c.ts)}</div></li>`;
+    return`<li><div class="ficon ${k}">${k==='shot'?'🥃':k==='bonus'?'⭐':''}</div><div class="grow"><b>${esc(who)}</b> ${esc(c.label)} <span class="pts ${k}">${ptsLbl(c)}</span>${c.reason?`<div class="muted small">“${esc(c.reason)}”</div>`:''}${hi>=0?`<div class="muted small">Hole ${hi+1}</div>`:''}</div><div class="fwhen">${ago(c.ts)}</div></li>`;
   }).join('')}</ul></div>`;
 }
 function emptyRoute(){return`<div class="card empty" style="margin-top:14px"><b>No route yet</b>${isRef()?`<button class="btn primary" style="margin-top:10px" data-act="tmpl">Load the route</button>`:'Max needs to add the pubs first.'}</div>`}
@@ -683,11 +645,12 @@ function vRef(){
   h+=`<h2>Make a call</h2><div class="card">
     <div class="lbl">Team</div><div class="pick">${TEAMS.map(x=>`<button class="${x.id===refForm.team?'on':''}" data-act="rft" data-v="${x.id}" style="${x.id===refForm.team?'':'border-color:'+x.color}">${esc(teamName(x))}</button>`).join('')}</div>
     <div class="lbl">Who</div><div class="pick">${t.players.map(p=>`<button class="${refForm.player===p?'on':''}" data-act="rfp" data-v="${p}">${NAMES[p]}</button>`).join('')}<button class="${refForm.player===''?'on':''}" data-act="rfp" data-v="">Whole team</button></div>
-    <div class="lbl">Call</div><div class="pgrid">${PRESETS.map(p=>`<button class="${p.k===refForm.preset?'on':''}" data-act="rfk" data-v="${p.k}"><span>${p.label}</span>${p.s!=null?`<span class="pts ${p.kind}">${fmtPts(p.s)}</span>`:'<span class="pts custom">±</span>'}</button>`).join('')}</div>
+    <div class="lockline" style="margin:10px 0 0">Rule broken = +2, or a shot if the majority says so.</div><div class="lbl">Call</div><div class="pgrid">${PRESETS.map(p=>`<button class="${p.k===refForm.preset?'on':''}" data-act="rfk" data-v="${p.k}"><span>${p.label}</span>${p.s!=null?`<span class="pts ${p.kind}">${p.kind==='shot'?'🥃':fmtPts(p.s)}</span>`:'<span class="pts custom">±</span>'}</button>`).join('')}</div>
+    ${pr.k==='rule'||pr.k==='shot'?(()=>{const hr=(holes().find(x=>x.id===(refForm.hole||curId))||{}).note||'';const sel=refForm.rule||(RULES.includes(hr)?hr:'');return`<div class="lbl">Which rule</div><div class="pick">${RULES.map((r,i)=>`<button class="${sel===r?'on':''}" data-act="rfr" data-i="${i}">${esc(r)}</button>`).join('')}</div>`})():''}
     ${pr.k==='custom'?`<div class="lbl">Strokes (negative for a bonus)</div><input data-bind="rf.custom" type="number" inputmode="numeric" value="${esc(refForm.custom)}">`:''}
     <div class="lbl">Hole</div><select data-bind="rf.hole"><option value="">Current hole${curId?' ('+(hs.findIndex(x=>x.id===curId)+1)+')':''}</option>${hs.map((x,i)=>`<option value="${x.id}" ${refForm.hole===x.id?'selected':''}>Hole ${i+1} · ${esc(x.pub)}</option>`).join('')}</select>
     <div class="lbl">${pr.k==='custom'?'What for':'Reason (optional)'}</div><input data-bind="rf.reason" value="${esc(refForm.reason)}" placeholder="${pr.k==='custom'?'e.g. Ordered a Carling':'e.g. Half the pint on the floor'}">
-    <button class="btn primary full" style="margin-top:14px" data-act="book">${pr.kind==='bonus'?'⭐ Award it':pr.kind==='red'?'🟥 Send them off':'🟨 Book them'}</button>
+    <button class="btn primary full" style="margin-top:14px" data-act="book">${pr.kind==='shot'?'🥃 Log the shot':pr.kind==='bonus'?'⭐ Award it':pr.kind==='red'?'🟥 Send them off':pr.k==='rule'?'🟨 +2 them':'🟨 Book them'}</button>
   </div>`;
   h+=`<h2>Announce to everyone</h2><div class="card"><div class="pick">${QUICK_NOTES.map((q,i)=>`<button data-act="annq" data-i="${i}">${esc(q)}</button>`).join('')}</div>
     <div class="row" style="margin-top:10px"><input data-bind="ann.text" value="${esc(ann.text)}" placeholder="Custom message"><button class="btn primary" data-act="anns">Send</button></div>
@@ -697,7 +660,7 @@ function vRef(){
   const cl=cardsList();
   h+=`<h2>Calls made <span class="muted" style="letter-spacing:0;text-transform:none;font-size:13px">${cl.length}</span></h2>`;
   if(!cl.length)h+=`<div class="card empty">No calls yet.</div>`;
-  else h+=`<div class="card" style="padding:2px 14px"><ul class="feed">${cl.map(c=>{const k=kindOf(c),tt=teamOf(c.team);return`<li><div class="ficon ${k}"></div><div class="grow"><b>${esc(c.player?NAMES[c.player]:(tt?teamName(tt):'?'))}</b> ${esc(c.label)} <span class="pts ${k}">${fmtPts(c.strokes)}</span><div class="muted small">${ago(c.ts)}${c.reason?' · '+esc(c.reason):''}</div></div><button class="btn sm ghost" data-act="undo" data-id="${c.id}">Undo</button></li>`}).join('')}</ul></div>`;
+  else h+=`<div class="card" style="padding:2px 14px"><ul class="feed">${cl.map(c=>{const k=kindOf(c),tt=teamOf(c.team);return`<li><div class="ficon ${k}"></div><div class="grow"><b>${esc(c.player?NAMES[c.player]:(tt?teamName(tt):'?'))}</b> ${esc(c.label)} <span class="pts ${k}">${ptsLbl(c)}</span><div class="muted small">${ago(c.ts)}${c.reason?' · '+esc(c.reason):''}</div></div><button class="btn sm ghost" data-act="undo" data-id="${c.id}">Undo</button></li>`}).join('')}</ul></div>`;
   const nl=notesList();
   if(nl.length)h+=`<h2>Announcements</h2><div class="card" style="padding:2px 14px"><ul class="feed">${nl.map(n=>`<li><div class="ficon">📣</div><div class="grow">${esc(n.text)}<div class="muted small">${ago(n.ts)}</div></div><button class="btn sm ghost" data-act="ndel" data-id="${n.id}">Delete</button></li>`).join('')}</ul></div>`;
   h+=`<h2>Team names</h2><div class="card">${TEAMS.map(x=>`<div class="lbl">${x.players.map(p=>NAMES[p]).join(', ')}</div><input data-bind="tn.${x.id}" value="${esc(tn[x.id]!=null?tn[x.id]:((S.settings.teamNames||{})[x.id]||''))}" placeholder="Team nickname (optional)">`).join('')}<button class="btn full" style="margin-top:12px" data-act="savenames">Save names</button></div>`;
@@ -738,10 +701,12 @@ async function book(){
   if(!canWrite)return toast('View only');
   const p=PRESETS.find(x=>x.k===refForm.preset);let s=p.s;
   if(p.k==='custom'){s=parseInt(refForm.custom,10);if(isNaN(s)||s===0)return toast('Enter the strokes for a custom call');if(!refForm.reason.trim())return toast('Say what the call is for')}
-  const c={team:refForm.team,player:refForm.player,strokes:s,label:p.k==='custom'?refForm.reason.trim().slice(0,60):p.label,kind:p.kind,reason:p.k==='custom'?'':refForm.reason.trim().slice(0,120),hole:refForm.hole||curHoleId()||'',ts:Date.now(),dev:DEV};
+  let label=p.label;
+  if(p.k==='rule'||p.k==='shot'){const hr=(holes().find(x=>x.id===(refForm.hole||curHoleId()))||{}).note||'';const r=refForm.rule||(RULES.includes(hr)?hr:'');if(!r)return toast('Pick which rule');label=p.k==='shot'?r+' (shot)':r}
+  const c={team:refForm.team,player:refForm.player,strokes:s,label:p.k==='custom'?refForm.reason.trim().slice(0,60):label,kind:p.kind,reason:p.k==='custom'?'':refForm.reason.trim().slice(0,120),hole:refForm.hole||curHoleId()||'',ts:Date.now(),dev:DEV};
   try{await backend.addCard(c)}catch(e){return}
   const who=c.player?NAMES[c.player]:teamName(teamOf(c.team));
-  toast(`${who}: ${c.label} ${fmtPts(s)}`);refForm.reason='';render(true);
+  toast(`${who}: ${c.label} ${ptsLbl(c)}`);refForm.reason='';refForm.rule='';render(true);
 }
 async function sendNote(text){
   text=(text||'').trim();if(!text)return toast('Type a message first');
@@ -753,7 +718,7 @@ async function copyStandings(){
   const st=standings();const hs=holes();
   const doneMin=Math.min(...st.map(x=>x.done));
   let t=`⛳ Pub Golf standings${hs.length?` (after ${doneMin} of ${hs.length} holes)`:''}\n`;
-  st.forEach((x,i)=>t+=`${i+1}. ${teamName(x.t)}  ${fmtVs(x.total)}${x.reds?' 🟥'.repeat(x.reds):''}${x.yellows?' 🟨'.repeat(x.yellows):''}\n`);
+  st.forEach((x,i)=>t+=`${i+1}. ${teamName(x.t)}  ${fmtVs(x.total)}${x.reds?' 🟥'.repeat(x.reds):''}${x.yellows?' 🟨'.repeat(x.yellows):''}${x.shots?' 🥃'.repeat(x.shots):''}\n`);
   const ps=ALLP.map(p=>({p,...playerStats(p)})).sort((a,b)=>a.total-b.total);
   if(ps.length)t+=`Top player: ${NAMES[ps[0].p]} ${fmtVs(ps[0].total)}`;
   try{await navigator.clipboard.writeText(t);toast('Copied. Paste it in the chat')}
@@ -765,7 +730,7 @@ const ACTS={
   who:()=>whoPicker(),
   pick:async el=>{const p=el.dataset.p;closeModal();
     if(p==='max'){await refLogin();render(true);return}
-    me=p;refOK=false;if(p)ls.set('pg_me',p);else ls.del('pg_me');ls.del('pg_ref');
+    me=p;refOK=false;if(p)ls.set('pg2_me',p);else ls.del('pg2_me');ls.del('pg2_ref');
     if(p)toast('Hi '+NAMES[p]);render(true)},
   inc:el=>changeScore(el.dataset.p,selHole,+el.dataset.d),
   hole:el=>{selHole=el.dataset.h;render(true)},
@@ -778,6 +743,7 @@ const ACTS={
   rft:el=>{refForm.team=el.dataset.v;refForm.player='';render(true)},
   rfp:el=>{refForm.player=el.dataset.v;render(true)},
   rfk:el=>{refForm.preset=el.dataset.v;render(true)},
+  rfr:el=>{refForm.rule=RULES[+el.dataset.i];render(true)},
   book:()=>book(),
   undo:async el=>{const ok=await ask({title:'Undo this call?',text:'It will be removed from the scores and the log.',ok:'Undo call',danger:true});if(ok)try{await backend.delCard(el.dataset.id);toast('Call removed')}catch(e){}},
   ndel:async el=>{try{await backend.delNote(el.dataset.id)}catch(e){}},
@@ -785,7 +751,7 @@ const ACTS={
   anns:()=>sendNote(ann.text),
   savenames:async()=>{const names={...(S.settings.teamNames||{})};TEAMS.forEach(t=>{if(tn[t.id]!=null)names[t.id]=tn[t.id].trim().slice(0,30)});try{await backend.saveSettings({teamNames:names});tn={};toast('Names saved')}catch(e){}render(true)},
   pin:async()=>{const v=await ask({title:'New referee PIN',text:'4 to 8 digits.',input:true,type:'pin',placeholder:'New PIN',ok:'Save'});if(!v)return;if(!/^\d{4,8}$/.test(v))return toast('Use 4 to 8 digits');try{await backend.saveSettings({refPin:v});toast('PIN changed')}catch(e){}},
-  lock:()=>{refOK=false;ls.del('pg_ref');toast('Ref tools locked');render(true)},
+  lock:()=>{refOK=false;ls.del('pg2_ref');toast('Ref tools locked');render(true)},
   redit:()=>{draft=JSON.parse(JSON.stringify(holes()));routeEdit=true;render(true);window.scrollTo(0,0)},
   redit2:()=>{tab='route';try{history.replaceState(null,'','#route')}catch(e){}draft=JSON.parse(JSON.stringify(holes()));routeEdit=true;render(true);window.scrollTo(0,0)},
   rup:el=>{const i=+el.dataset.i;if(i>0){[draft[i-1],draft[i]]=[draft[i],draft[i-1]];render(true)}},
@@ -797,7 +763,7 @@ const ACTS={
   push:el=>pushTimes(+el.dataset.d),
   lockh:async el=>{if(!isRef())return;const h=el.dataset.h;const l={...(S.settings.locks||{})};l[h]=!l[h];const i=holes().findIndex(x=>x.id===h)+1;try{await backend.saveSettings({locks:l});toast(l[h]?`Hole ${i} locked`:`Hole ${i} unlocked`)}catch(e){}render(true)},
   lockall:async el=>{if(!isRef())return;const on=el.dataset.v==='1';const l={};if(on)holes().forEach(x=>l[x.id]=true);try{await backend.saveSettings({locks:l});toast(on?'All holes locked':'All holes unlocked')}catch(e){}render(true)},
-  tmpl:async()=>{if(holes().length){const ok=await ask({title:'Restore the original route?',text:'Puts back the original 9 pubs, drinks, pars, times and rules. Scores stay linked.',ok:'Replace',danger:true});if(!ok)return}try{await backend.saveRoute(JSON.parse(JSON.stringify(TEMPLATE)));toast('Original route restored')}catch(e){}render(true)},
+  tmpl:async()=>{if(holes().length){const ok=await ask({title:'Restore the original route?',text:'Puts back the original 12 pubs, drinks, pars, times and rules. Scores stay linked.',ok:'Replace',danger:true});if(!ok)return}try{await backend.saveRoute(JSON.parse(JSON.stringify(TEMPLATE)));toast('Original route restored')}catch(e){}render(true)},
   reset:async()=>{const ok=await ask({title:'Reset everything?',text:'Deletes every score, call and announcement for all teams. This cannot be undone.',ok:'Reset',danger:true});if(!ok)return;
     const v=await ask({title:'Type RESET to confirm',input:true,placeholder:'RESET',ok:'Reset',danger:true});if(v!=='RESET')return toast('Not reset');
     try{for(const id of Object.keys(S.scores))await backend.deleteScore(id);for(const id of Object.keys(S.cards))await backend.delCard(id);for(const id of Object.keys(S.notes))await backend.delNote(id);await backend.saveSettings({locks:null});toast('All scores and calls cleared')}catch(e){}
